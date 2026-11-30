@@ -9,50 +9,38 @@ class Codec:
     
     # Encodes a tree to a single string.
     def serialize(self, root: Optional[TreeNode]) -> str:
-        # generate preorder and inorder
-        self.result = ''
+        result = []
 
         def preorder(root):
-            if not root:return
-            self.result += str(root.val)
+            if not root:
+                result.append('N')
+                return
+            
+            result.append(str(root.val))
             preorder(root.left)
             preorder(root.right)
-                
-        def inorder(root):
-            if not root:return
-            inorder(root.left)
-            self.result += str(root.val)
-            inorder(root.right)
         
         preorder(root)
-        inorder(root)
         
-        return self.result
-        
+        print(','.join(result))
+
+        return ','.join(result)
+
+
     # Decodes your encoded data to tree.
     def deserialize(self, data: str) -> Optional[TreeNode]:
-        n = len(data)
-        preorder = list(data[:n // 2])
-        inorder = list(data[n // 2:])
+        values = iter(data.split(','))
 
-        print(preorder, inorder)
-        
-        hashmap = {val:idx for idx, val in enumerate(inorder)}
-        self.pre_index = 0
+        def dfs():
+            val = next(values)
 
-        def dfs(l, r):
-            if l > r:
+            if val == 'N':
                 return None
-            
-            root_val = preorder[self.pre_index]
-            self.pre_index += 1
 
-            root = TreeNode(root_val)
-            mid = hashmap[root_val]
-
-            root.left = dfs(l, mid - 1)
-            root.right = dfs(mid + 1, r)
+            root = TreeNode(val)
+            root.left = dfs()
+            root.right = dfs()
 
             return root
-
-        return dfs(0, len(preorder) - 1)
+        
+        return dfs()
